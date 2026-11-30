@@ -14,40 +14,21 @@
 
   function extractToken() {
     return new Promise((resolve) => {
-      const script = document.createElement("script");
-      script.textContent = `
-        (function() {
-          let token = null;
-          try {
-            const iframe = document.createElement("iframe");
-            iframe.style.display = "none";
-            document.body.appendChild(iframe);
-            token = iframe.contentWindow.localStorage.getItem("token");
-            iframe.remove();
-            if (token) token = JSON.parse(token);
-          } catch(e) {}
-          if (!token) {
-            try {
-              const wreq = webpackChunkdiscord_app.push([[""],{},e=>{const m=[];for(let c in e.c)m.push(e.c[c]);return m}]);
-              webpackChunkdiscord_app.pop();
-              const mod = wreq.find(m=>m?.exports?.default?.getToken);
-              if (mod) token = mod.exports.default.getToken();
-            } catch(e) {}
-          }
-          window.postMessage({ type: "DM_PURGE_TOKEN", token: token }, "*");
-        })();
-      `;
-      document.documentElement.appendChild(script);
-      script.remove();
-
+      let resolved = false;
       function onMsg(e) {
-        if (e.data?.type === "DM_PURGE_TOKEN") {
+        if (e.data?.type === "DM_PURGE_TOKEN" && e.data.token && !resolved) {
+          resolved = true;
           window.removeEventListener("message", onMsg);
           resolve(e.data.token);
         }
       }
       window.addEventListener("message", onMsg);
-      setTimeout(() => resolve(null), 3000);
+      setTimeout(() => {
+        if (!resolved) {
+          window.removeEventListener("message", onMsg);
+          resolve(null);
+        }
+      }, 8000);
     });
   }
 

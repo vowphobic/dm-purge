@@ -20,6 +20,12 @@
   "content_scripts": [
     {
       "matches": ["*://discord.com/channels/@me/*"],
+      "js": ["content/extract-token.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://discord.com/channels/@me/*"],
       "js": ["content/purge.js"],
       "run_at": "document_idle"
     }
