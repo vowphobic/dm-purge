@@ -15,6 +15,7 @@
   function extractToken() {
     return new Promise((resolve) => {
       let resolved = false;
+
       function onMsg(e) {
         if (e.data?.type === "DM_PURGE_TOKEN" && e.data.token && !resolved) {
           resolved = true;
@@ -23,12 +24,21 @@
         }
       }
       window.addEventListener("message", onMsg);
+
+      // Inject extractor script into page context via src URL (bypasses CSP)
+      const script = document.createElement("script");
+      script.src = chrome.runtime.getURL("content/extract-token.js");
+      script.onload = function () {
+        script.remove();
+      };
+      (document.head || document.documentElement).appendChild(script);
+
       setTimeout(() => {
         if (!resolved) {
           window.removeEventListener("message", onMsg);
           resolve(null);
         }
-      }, 8000);
+      }, 10000);
     });
   }
 

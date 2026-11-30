@@ -20,14 +20,14 @@
   "content_scripts": [
     {
       "matches": ["*://discord.com/channels/@me/*"],
-      "js": ["content/extract-token.js"],
-      "world": "MAIN",
-      "run_at": "document_idle"
-    },
-    {
-      "matches": ["*://discord.com/channels/@me/*"],
       "js": ["content/purge.js"],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content/extract-token.js"],
+      "matches": ["*://discord.com/*"]
     }
   ],
   "browser_specific_settings": {
